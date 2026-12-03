@@ -167,6 +167,8 @@ export async function GET(request: NextRequest) {
     // Rekonsiliasi Pendapatan Bersih Berdasarkan Tarif Sewa Barang (t.total_harga)
     let netPendapatan = 0;
     let netTunai = 0;
+    let netTunaiBayannesia = 0;
+    let netTunaiBumdes = 0;
     let netQrisBayannesia = 0;
     let netQrisBumdes = 0;
     let netQrisUmum = 0;
@@ -202,7 +204,14 @@ export async function GET(request: NextRequest) {
           t.metode_pembayaran || paymentMap.get(t.transaction_id) || "TUNAI"
         ).toUpperCase().trim();
 
-        if (rawMetode.includes("BAYANNESIA")) {
+        if (rawMetode.includes("TUNAI")) {
+          netTunai += harga;
+          if (rawMetode.includes("BUMDES")) {
+            netTunaiBumdes += harga;
+          } else if (rawMetode.includes("BAYANNESIA")) {
+            netTunaiBayannesia += harga;
+          }
+        } else if (rawMetode.includes("BAYANNESIA")) {
           netQrisBayannesia += harga;
         } else if (rawMetode.includes("BUMDES")) {
           netQrisBumdes += harga;
@@ -357,9 +366,21 @@ export async function GET(request: NextRequest) {
         isCurrency: true,
       },
       {
-        label: "Pembayaran Tunai (Cash)",
+        label: "Pembayaran Tunai (Cash Total)",
         value: totTunai,
-        note: "Penerimaan tunai resmi di loket kasir (hanya harga sewa barang)",
+        note: "Total penerimaan tunai resmi di loket kasir (Bayannesia + BUMDes)",
+        isCurrency: true,
+      },
+      {
+        label: "Pembayaran TUNAI BAYANNESIA (Kain Poleng)",
+        value: netTunaiBayannesia,
+        note: "Penerimaan kas tunai khusus sewa Kain Poleng (Bayannesia)",
+        isCurrency: true,
+      },
+      {
+        label: "Pembayaran TUNAI BUMDES (Kain Batik)",
+        value: netTunaiBumdes,
+        note: "Penerimaan kas tunai khusus sewa Kain Batik (BUMDes Bayan)",
         isCurrency: true,
       },
       {
@@ -536,7 +557,15 @@ export async function GET(request: NextRequest) {
       ).toUpperCase().trim();
 
       let metode = rawMetode;
-      if (rawMetode.includes("BAYANNESIA")) {
+      if (rawMetode.includes("TUNAI")) {
+        if (rawMetode.includes("BUMDES")) {
+          metode = "TUNAI BUMDES (Kain Batik)";
+        } else if (rawMetode.includes("BAYANNESIA")) {
+          metode = "TUNAI BAYANNESIA (Kain Poleng)";
+        } else {
+          metode = "TUNAI";
+        }
+      } else if (rawMetode.includes("BAYANNESIA")) {
         metode = "Payment QRIS BAYANNESIA (Kain Poleng)";
       } else if (rawMetode.includes("BUMDES")) {
         metode = "Payment QRIS BUMDES BAYAN (Kain Batik)";
@@ -553,7 +582,7 @@ export async function GET(request: NextRequest) {
         } else {
           metode = "Payment QRIS BAYANNESIA (Kain Poleng)";
         }
-      } else if (rawMetode === "TUNAI" || t.status_pembayaran === "LUNAS") {
+      } else if (t.status_pembayaran === "LUNAS") {
         metode = "TUNAI";
       } else {
         metode = "-";
