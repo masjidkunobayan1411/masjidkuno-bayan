@@ -509,7 +509,11 @@ export default function HomePage() {
                 muted
                 loop
                 playsInline
-                poster="/media/photos/heritage/hero-bayan.jpg"
+                preload="auto"
+                onEnded={(e) => {
+                  e.currentTarget.currentTime = 0;
+                  e.currentTarget.play().catch(() => {});
+                }}
                 className="w-full h-full object-cover"
               />
             ) : parsedHeroMedia.type === "youtube" ? (
