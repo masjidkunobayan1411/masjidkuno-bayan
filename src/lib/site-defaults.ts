@@ -1,7 +1,7 @@
 export const DEFAULT_MAPS_EMBED_URL =
   "https://www.google.com/maps?q=Masjid+Kuno+Bayan+Beleq,+Desa+Bayan,+Lombok+Utara,+NTB&output=embed";
 
-export const DEFAULT_HERO_MEDIA_URL = "/media/photos/heritage/hero-bayan.jpg";
+export const DEFAULT_HERO_MEDIA_URL = "/videos/hero.mp4";
 
 export type HeroMediaParsed =
   | { type: "youtube"; src: string }
