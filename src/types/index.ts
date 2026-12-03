@@ -32,6 +32,8 @@ export type PaymentStatus =
 
 export type PaymentMethod =
   | "TUNAI"
+  | "TUNAI BAYANNESIA"
+  | "TUNAI BUMDES"
   | "QRIS"
   | "QRIS BAYANNESIA"
   | "QRIS BUMDES BAYAN";
