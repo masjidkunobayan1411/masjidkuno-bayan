@@ -12,6 +12,12 @@
   color-scheme: dark;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   color: #062F2D;
   background-color: #F1F5F4;
@@ -20,7 +26,13 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.dark body {
+.dark html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
   color: #FFFFFF;
   background-color: #062F2D;
 }
@@ -75,7 +87,13 @@ body {
   .no-print {
     display: none !important;
   }
-  body {
+  html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
     background: #FFFFFF !important;
     color: #000000 !important;
   }
