@@ -57,6 +57,7 @@ export default function KasirPembayaranPage() {
   const [activeTab, setActiveTab] = useState<"CASH" | "QRIS">("CASH");
 
   // Cash Form State
+  const [cashVariant, setCashVariant] = useState<"TUNAI BAYANNESIA" | "TUNAI BUMDES">("TUNAI BAYANNESIA");
   const [cashAmount, setCashAmount] = useState<number | "">("");
   const [processingCash, setProcessingCash] = useState(false);
   const [cashError, setCashError] = useState("");
@@ -103,8 +104,10 @@ export default function KasirPembayaranPage() {
 
           if (batikCount > 0 && polengCount === 0) {
             setQrisVariant("QRIS BUMDES BAYAN");
+            setCashVariant("TUNAI BUMDES");
           } else {
             setQrisVariant("QRIS BAYANNESIA");
+            setCashVariant("TUNAI BAYANNESIA");
           }
         }
       } else {
@@ -167,6 +170,7 @@ export default function KasirPembayaranPage() {
         body: JSON.stringify({
           transaction_id: transactionId,
           jumlah_bayar: bayar,
+          metode_pembayaran: cashVariant,
         }),
       });
 
@@ -182,7 +186,7 @@ export default function KasirPembayaranPage() {
       setReceipt({
         payment_id: pData.payment?.payment_id || "PAY-CASH",
         transaction_id: transactionId,
-        metode: "TUNAI (Cash)",
+        metode: cashVariant,
         total_harga: totalTagihan,
         jumlah_bayar: bayar,
         kembalian: pData.kembalian || bayar - totalTagihan,
@@ -498,6 +502,74 @@ export default function KasirPembayaranPage() {
               )}
 
               <form onSubmit={handleCashSubmit} className="space-y-5">
+                {/* Pilihan Jenis Kas Tunai (Bayannesia vs BUMDes) */}
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-light-on-surface dark:text-white mb-2">
+                    Pilih Kas Penerimaan Tunai *
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setCashVariant("TUNAI BAYANNESIA")}
+                      className={`p-3.5 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-2 ${
+                        cashVariant === "TUNAI BAYANNESIA"
+                          ? "border-emerald-500 bg-emerald-500/10 text-light-on-surface dark:text-white shadow-sm"
+                          : "border-light-outline-variant dark:border-dark-outline bg-light-surface-container/50 dark:bg-dark-emerald/40 text-light-on-surface-variant dark:text-muted-text hover:border-emerald-500/50"
+                      }`}
+                    >
+                      <div>
+                        <p className="text-xs font-bold text-light-on-surface dark:text-white">
+                          TUNAI BAYANNESIA
+                        </p>
+                        <p className="text-[11px] text-light-on-surface-variant dark:text-muted-text mt-0.5">
+                          Sewa Kain Poleng &amp; Atribut Adat
+                        </p>
+                      </div>
+                      <span
+                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          cashVariant === "TUNAI BAYANNESIA"
+                            ? "border-emerald-500 bg-emerald-500"
+                            : "border-light-outline-variant dark:border-dark-outline"
+                        }`}
+                      >
+                        {cashVariant === "TUNAI BAYANNESIA" && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setCashVariant("TUNAI BUMDES")}
+                      className={`p-3.5 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-2 ${
+                        cashVariant === "TUNAI BUMDES"
+                          ? "border-amber-500 bg-amber-500/10 text-light-on-surface dark:text-white shadow-sm"
+                          : "border-light-outline-variant dark:border-dark-outline bg-light-surface-container/50 dark:bg-dark-emerald/40 text-light-on-surface-variant dark:text-muted-text hover:border-amber-500/50"
+                      }`}
+                    >
+                      <div>
+                        <p className="text-xs font-bold text-light-on-surface dark:text-white">
+                          TUNAI BUMDes
+                        </p>
+                        <p className="text-[11px] text-light-on-surface-variant dark:text-muted-text mt-0.5">
+                          Sewa Kain Batik Sasak
+                        </p>
+                      </div>
+                      <span
+                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          cashVariant === "TUNAI BUMDES"
+                            ? "border-amber-500 bg-amber-500"
+                            : "border-light-outline-variant dark:border-dark-outline"
+                        }`}
+                      >
+                        {cashVariant === "TUNAI BUMDES" && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
                 {/* Input Uang Diterima */}
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-light-on-surface dark:text-white mb-1.5">
@@ -587,7 +659,7 @@ export default function KasirPembayaranPage() {
                 >
                   {processingCash && <Loader2 className="w-4 h-4 animate-spin text-white" />}
                   <span>
-                    Konfirmasi Pelunasan Tunai (Rp{Number(cashAmount || 0).toLocaleString("id-ID")})
+                    Konfirmasi Pelunasan {cashVariant === "TUNAI BUMDES" ? "TUNAI BUMDes" : "TUNAI BAYANNESIA"} (Rp{Number(cashAmount || 0).toLocaleString("id-ID")})
                   </span>
                 </button>
               </form>
