@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { transaction_id, jumlah_bayar } = body;
+    const { transaction_id, jumlah_bayar, metode_pembayaran } = body;
 
     if (!transaction_id) {
       return NextResponse.json<ApiResponse<null>>(
@@ -59,9 +59,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const allowedTunai = ["TUNAI", "TUNAI BAYANNESIA", "TUNAI BUMDES"];
+    const selectedMethod = allowedTunai.includes(String(metode_pembayaran || "").toUpperCase())
+      ? String(metode_pembayaran).toUpperCase()
+      : "TUNAI BAYANNESIA";
+
     const payload = {
       transaction_id,
       jumlah_bayar: nominalBayar,
+      metode_pembayaran: selectedMethod,
       admin_id: user.admin_id,
     };
 
