@@ -210,6 +210,8 @@ export async function GET(request: NextRequest) {
         const transactions = trxRes.data.items as any[];
         let netPendapatan = 0;
         let netTunai = 0;
+        let netTunaiBayannesia = 0;
+        let netTunaiBumdes = 0;
         let netQris = 0;
         let netQrisBayannesia = 0;
         let netQrisBumdes = 0;
@@ -245,7 +247,15 @@ export async function GET(request: NextRequest) {
           const jmlBatik = Number(t.jumlah_kain_batik || 0);
 
           let metodeFormatted = rawMetode;
-          if (upperMetode.includes("BAYANNESIA")) {
+          if (upperMetode.includes("TUNAI")) {
+            if (upperMetode.includes("BUMDES")) {
+              metodeFormatted = "TUNAI BUMDES (Kain Batik)";
+            } else if (upperMetode.includes("BAYANNESIA")) {
+              metodeFormatted = "TUNAI BAYANNESIA (Kain Poleng)";
+            } else {
+              metodeFormatted = "TUNAI";
+            }
+          } else if (upperMetode.includes("BAYANNESIA")) {
             metodeFormatted = "Payment QRIS BAYANNESIA (Kain Poleng)";
           } else if (upperMetode.includes("BUMDES")) {
             metodeFormatted = "Payment QRIS BUMDES BAYAN (Kain Batik)";
@@ -261,7 +271,7 @@ export async function GET(request: NextRequest) {
             } else {
               metodeFormatted = "Payment QRIS BAYANNESIA (Kain Poleng)";
             }
-          } else if (upperMetode === "TUNAI" || t.status_pembayaran === "LUNAS") {
+          } else if (t.status_pembayaran === "LUNAS") {
             metodeFormatted = "TUNAI";
           } else {
             metodeFormatted = rawMetode || "-";
@@ -297,9 +307,10 @@ export async function GET(request: NextRequest) {
             countLunas++;
 
             const isQris =
-              metodeFormatted.includes("QRIS") ||
-              metodeFormatted.includes("BAYANNESIA") ||
-              metodeFormatted.includes("BUMDES");
+              !metodeFormatted.includes("TUNAI") &&
+              (metodeFormatted.includes("QRIS") ||
+                metodeFormatted.includes("BAYANNESIA") ||
+                metodeFormatted.includes("BUMDES"));
 
             if (isQris) {
               netQris += harga;
@@ -310,6 +321,11 @@ export async function GET(request: NextRequest) {
               }
             } else {
               netTunai += harga;
+              if (metodeFormatted.includes("BUMDES")) {
+                netTunaiBumdes += harga;
+              } else if (metodeFormatted.includes("BAYANNESIA")) {
+                netTunaiBayannesia += harga;
+              }
             }
 
             if (tgl) {
@@ -339,6 +355,8 @@ export async function GET(request: NextRequest) {
         financialData.periode = { start_date, end_date };
         financialData.ringkasan.total_pendapatan = netPendapatan;
         financialData.ringkasan.total_tunai = netTunai;
+        financialData.ringkasan.total_tunai_bayannesia = netTunaiBayannesia;
+        financialData.ringkasan.total_tunai_bumdes = netTunaiBumdes;
         financialData.ringkasan.total_qris = netQris;
         financialData.ringkasan.total_qris_bayannesia = netQrisBayannesia;
         financialData.ringkasan.total_qris_bumdes = netQrisBumdes;
