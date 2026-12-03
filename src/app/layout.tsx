@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 // @ts-ignore CSS imports are handled by Next.js.
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "BAYAN VISITOR | Masjid Kuno Bayan",
@@ -22,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="dark" suppressHydrationWarning>
+    <html lang="id" className="dark overflow-x-hidden" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -31,7 +36,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased min-h-screen bg-light-surface dark:bg-deep-teal text-light-on-surface dark:text-white font-body selection:bg-mint-accent/30 selection:text-deep-teal dark:selection:text-white">
+      <body className="antialiased min-h-screen w-full overflow-x-hidden bg-light-surface dark:bg-deep-teal text-light-on-surface dark:text-white font-body selection:bg-mint-accent/30 selection:text-deep-teal dark:selection:text-white">
         {children}
       </body>
     </html>
