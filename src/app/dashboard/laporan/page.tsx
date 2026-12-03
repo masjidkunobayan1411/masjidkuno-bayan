@@ -234,6 +234,8 @@ export default function LaporanPage() {
 
   const totalPendapatan = financeReport?.ringkasan?.total_pendapatan || 0;
   const totalTunai = financeReport?.ringkasan?.total_tunai || 0;
+  const totalTunaiBayannesia = financeReport?.ringkasan?.total_tunai_bayannesia || 0;
+  const totalTunaiBumdes = financeReport?.ringkasan?.total_tunai_bumdes || 0;
   const totalQris = financeReport?.ringkasan?.total_qris || 0;
   const totalQrisBayannesia = financeReport?.ringkasan?.total_qris_bayannesia || 0;
   const totalQrisBumdes = financeReport?.ringkasan?.total_qris_bumdes || 0;
@@ -254,7 +256,12 @@ export default function LaporanPage() {
 
   // Data Pie Chart Pembayaran
   const pieBayarData = [
-    { name: "Tunai (Cash)", value: totalTunai, color: "#059669" },
+    ...(totalTunaiBayannesia > 0 || totalTunaiBumdes > 0
+      ? [
+          { name: "Tunai Bayannesia", value: totalTunaiBayannesia, color: "#059669" },
+          { name: "Tunai BUMDes", value: totalTunaiBumdes, color: "#10b981" },
+        ]
+      : [{ name: "Tunai (Cash)", value: totalTunai, color: "#059669" }]),
     ...(totalQrisBayannesia > 0 || totalQrisBumdes > 0
       ? [
           { name: "QRIS Bayannesia", value: totalQrisBayannesia, color: "#0284c7" },
@@ -509,9 +516,21 @@ export default function LaporanPage() {
           </span>
           <div className="text-xs font-mono font-bold text-light-on-surface dark:text-white space-y-1 mt-1">
             <div className="flex justify-between">
-              <span className="text-light-on-surface-variant dark:text-muted-text">Tunai:</span>
+              <span className="text-light-on-surface-variant dark:text-muted-text">Tunai Total:</span>
               <span className="text-emerald-700">Rp{totalTunai.toLocaleString("id-ID")}</span>
             </div>
+            {(totalTunaiBayannesia > 0 || totalTunaiBumdes > 0) && (
+              <div className="pb-1 mb-1 border-b border-light-outline-variant dark:border-dark-outline-variant text-[11px] space-y-0.5 text-light-on-surface-variant dark:text-muted-text">
+                <div className="flex justify-between">
+                  <span className="text-light-on-surface-variant dark:text-muted-text">• Tunai Bayannesia:</span>
+                  <span className="text-light-on-surface dark:text-white">Rp{totalTunaiBayannesia.toLocaleString("id-ID")}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-light-on-surface-variant dark:text-muted-text">• Tunai BUMDes:</span>
+                  <span className="text-light-on-surface dark:text-white">Rp{totalTunaiBumdes.toLocaleString("id-ID")}</span>
+                </div>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-light-on-surface-variant dark:text-muted-text">QRIS Total:</span>
               <span className="text-sky-700">Rp{totalQris.toLocaleString("id-ID")}</span>
