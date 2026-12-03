@@ -362,7 +362,7 @@ export default function HomePage() {
   const parsedHeroMedia = parseHeroMediaUrl(heroMediaUrl);
 
   return (
-    <div className="min-h-screen bg-light-surface dark:bg-deep-teal text-light-on-surface dark:text-white flex flex-col font-body transition-colors duration-150">
+    <div className="min-h-screen w-full overflow-x-hidden bg-light-surface dark:bg-deep-teal text-light-on-surface dark:text-white flex flex-col font-body transition-colors duration-150">
       <SmoothScroll triggerKey={`${activeNav}-${lang}`} />
       {/* Sticky Top Navigation */}
       <header className="sticky top-0 z-40 bg-light-surface/95 dark:bg-deep-teal/95 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant">
@@ -431,7 +431,7 @@ export default function HomePage() {
 
             <Link
               href="/registrasi"
-              className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-light-secondary dark:bg-mint-accent text-white dark:text-dark-on-primary font-heading text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-light-secondary dark:bg-mint-accent text-white dark:text-dark-on-primary font-heading text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               <span>{t.nav.register}</span>
               <ArrowRight className="w-4 h-4 hidden sm:block" />
@@ -482,6 +482,13 @@ export default function HomePage() {
                 {t.nav.adminLogin}
               </Link>
             </div>
+            <Link
+              href="/registrasi"
+              className="sm:hidden w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-light-secondary dark:bg-mint-accent text-white dark:text-dark-on-primary font-heading text-xs font-semibold"
+            >
+              <span>{t.nav.register}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         )}
       </header>
