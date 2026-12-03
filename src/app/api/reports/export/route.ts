@@ -14,6 +14,57 @@ import ExcelJS from "exceljs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+/**
+ * Format tanggal & waktu ke zona WITA (Asia/Makassar) untuk tampilan Excel yang rapi.
+ * Jika rawDate hanya berupa tanggal (T00:00:00) dan fallbackTimestamp memiliki jam transaksi,
+ * gunakan fallbackTimestamp agar jam transaksi tetap tampil akurat.
+ */
+function formatExcelDateWita(
+  rawDate: any,
+  fallbackTimestamp?: any,
+  includeTime = true
+): string {
+  const pickSource = () => {
+    const rawStr = String(rawDate || "").trim();
+    const fbStr = String(fallbackTimestamp || "").trim();
+    const isMidnightOrDateOnly =
+      !rawStr ||
+      /^\d{4}-\d{2}-\d{2}$/.test(rawStr) ||
+      rawStr.includes("T00:00:00");
+
+    if (isMidnightOrDateOnly && fbStr && !fbStr.includes("T00:00:00")) {
+      return fbStr;
+    }
+    return rawStr || fbStr;
+  };
+
+  const target = pickSource();
+  if (!target) return "-";
+
+  const d = new Date(target);
+  if (isNaN(d.getTime())) return target;
+
+  if (includeTime) {
+    return (
+      new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Makassar",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(d) + " WITA"
+    );
+  }
+
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Makassar",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(d);
+}
+
 export async function GET(request: NextRequest) {
   try {
     const user = await getSession();
@@ -100,11 +151,16 @@ export async function GET(request: NextRequest) {
       if (v.visit_id) visitMap.set(v.visit_id, v);
     });
 
-    // Map Pembayaran untuk mencatat metode transaksi (TUNAI vs QRIS BAYANNESIA vs QRIS BUMDES BAYAN)
+    // Map Pembayaran untuk mencatat metode transaksi & waktu pembayaran aktual
     const paymentMap = new Map<string, string>();
+    const paymentTimeMap = new Map<string, string>();
     (fReport.pembayaran_items || []).forEach((p: any) => {
       if (p.transaction_id && p.metode_pembayaran) {
         paymentMap.set(p.transaction_id, p.metode_pembayaran);
+      }
+      const pTime = p.waktu_pembayaran || p.created_at || p.tanggal_bayar;
+      if (p.transaction_id && pTime) {
+        paymentTimeMap.set(p.transaction_id, String(pTime));
       }
     });
 
@@ -223,7 +279,7 @@ export async function GET(request: NextRequest) {
 
     sheetSummary.mergeCells("A2:G2");
     const subCell = sheetSummary.getCell("A2");
-    subCell.value = `Periode: ${start_date || "Seluruh Waktu"} s/d ${end_date || "Hari Ini"} (Zona Waktu WITA, UTC+8) | Diekspor: ${new Date().toLocaleString("id-ID")}`;
+    subCell.value = `Periode: ${start_date || "Seluruh Waktu"} s/d ${end_date || "Hari Ini"} (Zona Waktu WITA, UTC+8) | Diekspor: ${formatExcelDateWita(new Date().toISOString())}`;
     subCell.font = { name: "Arial", size: 9, italic: true, color: { argb: "FFFFFFFF" } };
     subCell.fill = BAYAN_HEADER_FILL;
     subCell.alignment = { horizontal: "center", vertical: "middle" };
@@ -392,7 +448,7 @@ export async function GET(request: NextRequest) {
       const row = sheetVisits.addRow([
         idx + 1,
         v.visit_id,
-        v.tanggal_kunjungan,
+        formatExcelDateWita(v.tanggal_kunjungan, v.waktu_presensi || v.waktu_daftar || v.created_at, true),
         v.nama_pengunjung || "-",
         v.jenis_pengunjung || "DOMESTIK",
         v.jenis_pengunjung === "DOMESTIK"
@@ -416,7 +472,7 @@ export async function GET(request: NextRequest) {
     sheetVisits.columns = [
       { width: 6 },
       { width: 22 },
-      { width: 16 },
+      { width: 26 },
       { width: 28 },
       { width: 16 },
       { width: 32 },
@@ -505,13 +561,19 @@ export async function GET(request: NextRequest) {
 
       const nominal = Number(t.total_harga || 0);
 
+      const formattedTrxDate = formatExcelDateWita(
+        t.tanggal_transaksi,
+        paymentTimeMap.get(t.transaction_id) || t.created_at || t.updated_at,
+        true
+      );
+
       const row = sheetFinance.addRow([
         idx + 1,
         t.transaction_id,
         t.visit_id,
         namaPengunjung,
         kategori,
-        t.tanggal_transaksi,
+        formattedTrxDate,
         metode,
         jmlPoleng,
         jmlBatik,
@@ -544,7 +606,7 @@ export async function GET(request: NextRequest) {
       { width: 22 }, // No. Tiket
       { width: 26 }, // Nama Pengunjung / Penyewa
       { width: 16 }, // Kategori
-      { width: 24 }, // Tanggal Transaksi
+      { width: 28 }, // Tanggal Transaksi (WITA)
       { width: 38 }, // Metode Pembayaran (TUNAI / Payment QRIS BAYANNESIA / Payment QRIS BUMDES)
       { width: 22 }, // Sewa Kain Poleng (Unit)
       { width: 22 }, // Sewa Kain Batik (Unit)
